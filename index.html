@@ -231,6 +231,11 @@ body{background:#05070a;color:#f4f7fb}
 .chhalf .p.neg{color:#ff453a}
 @media (max-width:720px){.decide.pk.m2 .stat{padding:22px 6px 18px}.decide.pk.m2 .stat .n{font-size:64px}.decide.pk.m2 .stat .n.nl{font-size:28px}.decide.pk.m2 .drill summary{font-size:12.5px}.decide.pk.m2 .drill .dbody{max-width:100%}.chgrid .chhalf .p{font-size:46px}.chgrid .chhalf .p.nl,.chgrid .chhalf .p.wt{font-size:26px}.chgrid .chhalf .who{font-size:11px;letter-spacing:.08em}.chgrid .chhalf .cs{font-size:12px}}
 
+/* CTR-10b: flight cards show both magic numbers + all 4 chances; hypothetical SA5X on unlisted flights */
+.mini .n.neg{color:#ff453a}.mini .n.hyp{color:#f5f5f7}
+.mini .l .hyp{color:#d6c08a;font-weight:700;letter-spacing:.02em}
+.fc .hypb{display:inline-block;margin-top:8px;border:1px dashed #6b5a2e;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d6c08a}
+.mini .n.small{font-size:20px;color:#8aa0b8;font-weight:700}
 </style></head><body><header class="top"><div class="wrap topin">
 <div class="brand"><h1>Cape Town Non-Rev</h1><div class="sub">Return flights · Sid + Marie (2) · Dec 24 – Jan 3 · CPT &amp; JNB → US · United eRes</div></div>
 <div class="clocks"><div class="clk"><div class="l">D.C.</div><div class="v" id="cCT">–</div></div><div class="clk"><div class="l">South Africa SAST</div><div class="v" id="cSA">–</div></div></div>
@@ -290,7 +295,7 @@ function magicTxt(f){var m=magicOf(f);if(m===null)return "not listed";if(m<0)ret
 function magicDrill(f){var R=roster(f);var a=eresAhead(f);var m=magicOf(f);if(m===null||a===null)return '<div class="f">seats available, minus seats ahead, minus 2</div>';var open=last(f).open;var rows='';if(R&&R.rows){for(var i=0;i<R.rows.length;i++){var r=R.rows[i];if(r[0]==="DES, S.")break;rows+='<div class="drow"><span>'+esc(r[0])+'</span><span>'+r[2]+' seat'+(r[2]===1?'':'s')+'</span></div>'}}return '<details class="drill"><summary>'+open+' seats available, minus '+a+' seats ahead, minus 2</summary><div class="dbody"><div class="drow"><span>seats available</span><span>'+open+'</span></div><div class="drow"><span>seats ahead</span><span>'+a+'</span></div>'+rows+'<div class="drow"><span>sid + marie</span><span>2</span></div><div class="drow tot"><span>magic number</span><span>'+magicTxt(f)+'</span></div></div></details>'}
 function eresAheadPol(f){var R=roster(f);if(!R||!R.listed||!R.rows)return null;var n=0;for(var i=0;i<R.rows.length;i++){var r=R.rows[i];if(r[0]==="DES, S.")return n;if(String(r[3]||"").toLowerCase()==="polaris")n+=r[2]||0}return null}
 function pmagicOf(f){var a=eresAheadPol(f);if(a===null)return null;return last(f).oJ-a-2}
-function pmagicTxt(f){var m=pmagicOf(f);if(m===null)return "not listed";if(m<0)return "\u2212"+(-m);if(m===0)return "0";return String(m)}
+function pmagicTxt(f){var m=pmagicOf(f);if(m===null)return "not listed";if(m<0)return "−"+(-m);if(m===0)return "0";return String(m)}
 function pmagicDrill(f){var R=roster(f);var a=eresAheadPol(f);var m=pmagicOf(f);if(m===null||a===null)return '<div class="f">Polaris open seats, minus Polaris seats ahead, minus 2</div>';var open=last(f).oJ;var rows='';if(R&&R.rows){for(var i=0;i<R.rows.length;i++){var r=R.rows[i];if(r[0]==="DES, S.")break;if(String(r[3]||"").toLowerCase()!=="polaris")continue;rows+='<div class="drow"><span>'+esc(r[0])+'</span><span>'+r[2]+' seat'+(r[2]===1?'':'s')+'</span></div>'}}return '<details class="drill"><summary>'+raw(open)+' Polaris open, minus '+a+' Polaris seats ahead, minus 2</summary><div class="dbody"><div class="drow"><span>Polaris open seats</span><span>'+raw(open)+'</span></div><div class="drow"><span>Polaris seats ahead</span><span>'+a+'</span></div>'+rows+'<div class="drow"><span>sid + marie</span><span>2</span></div><div class="drow tot"><span>Polaris magic number</span><span>'+pmagicTxt(f)+'</span></div></div></details>'}
 function gmagicDrill(f){var h=magicDrill(f);if(h.indexOf('<details')!==0)return h.replace('seats available, minus seats ahead, minus 2','all open seats, minus seats ahead, minus 2');return h.replace('<span>seats available</span>','<span>all open seats</span>').replace('<span>magic number</span>','<span>getting on magic number</span>')}
 function dfPairs(f){var out=[];(f.pairs||[]).forEach(function(p){var q=String(p).replace(/\s/g,"").toUpperCase().split("+");if(q.length===2&&/^\d+D$/.test(q[0])&&/^\d+F$/.test(q[1])&&q[0].slice(0,-1)===q[1].slice(0,-1))out.push(q[0]+" + "+q[1])});return out}
@@ -301,6 +306,25 @@ function probSub(f){var R=roster(f);var cs=clearStats();if(R&&R.listed)return cs
 function probClass(f){var R=roster(f);if(!R||!R.listed)return "";return " "+chanceStyle(clearStats().p2).txt}
 function polTxt(f){var R=roster(f);if(!R||!R.listed)return "not listed";var m=pmagicOf(f);var a=(m>=0?"yes":"no")+" · ";if(!(f.mapAt>0))return a+"together —";var pr=dfPairs(f);return a+"together "+((m>=0&&pr.length)?"yes":"no")}
 function polSub(f){var R=roster(f);if(!R||!R.listed)return "";var m=pmagicOf(f);return raw(last(f).oJ)+" Polaris open · "+eresAheadPol(f)+" Polaris ahead · magic "+sg(m)+((f.mapAt>0)?" · "+dfPairs(f).length+" center D/F pairs":" · together needs seat map")}
+function isListed(f){var R=roster(f);return !!(R&&R.listed)}
+var MONS={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+function dateKey(s){s=String(s||"").toUpperCase();var m=/^(\d{2})([A-Z]{3})(\d{4})$/.exec(s);if(!m||!MONS[m[2]])return null;return (+m[3])*10000+MONS[m[2]]*100+(+m[1])}
+function prioKey(code){var m=/^SA(\d)/i.exec(String(code||""));return m?+m[1]:null}
+var SID_PRIO=5,SID_DATE=20221018;
+function hypAheadOf(r){var p=prioKey(r[1]);if(p===null)return true;if(p<SID_PRIO)return true;if(p>SID_PRIO)return false;var d=dateKey(r[4]);if(d===null)return true;return d<SID_DATE}
+function hypAhead(f,polOnly){var R=roster(f);var rows=(R&&R.rows)||[];var n=0;for(var i=0;i<rows.length;i++){var r=rows[i];if(r[0]==="DES, S.")continue;if(polOnly&&String(r[3]||"").toLowerCase()!=="polaris")continue;if(hypAheadOf(r))n+=r[2]||0}return n}
+function cardAhead(f){return isListed(f)?eresAhead(f):hypAhead(f,false)}
+function cardAheadPol(f){return isListed(f)?eresAheadPol(f):hypAhead(f,true)}
+function cardMagic(f){var a=cardAhead(f);if(a===null)return null;return last(f).open-a-2}
+function cardPMagic(f){var a=cardAheadPol(f);if(a===null)return null;return last(f).oJ-a-2}
+function numT(m){if(m===null||m===undefined)return "—";if(m<0)return "−"+(-m);return String(m)}
+function hypTag(f){return isListed(f)?"":' <span class="hyp">· if listed · SA5X</span>'}
+function negCls(m){return (m!==null&&m<0)?" neg":""}
+function oneT(f){var cs=clearStats();if(!isListed(f))return '<div class="n pctline small">not listed</div>';return '<div class="n pctline '+pctCls(cs.p1)+'">'+cs.p1+'%</div><div class="sub">'+cs.clr+' of '+cs.tot+' recent SA→US standbys cleared</div>'}
+function twoT(f){var cs=clearStats();if(!isListed(f))return '<div class="n pctline small">not listed</div>';return '<div class="n pctline '+pctCls(cs.p2)+'">'+cs.p2+'%</div><div class="sub">'+cs.clr+' of '+cs.tot+' recent SA→US standbys cleared</div>'}
+function polCard(f){var m=cardPMagic(f);if(m===null)return '<div class="n pctline small">not listed</div>';return '<div class="n pctline'+negCls(m)+(m>=0?' pct-navy':'')+'">'+sg(m)+'</div><div class="sub">'+raw(last(f).oJ)+' Polaris open · '+cardAheadPol(f)+' Polaris ahead · magic '+sg(m)+(isListed(f)?'':' · if listed')+'</div>'}
+function togCard(f){if(!(f.mapAt>0))return '<div class="n pctline small">—</div><div class="sub">needs seat map'+(isListed(f)?'':' · if listed')+'</div>';var m=cardPMagic(f);var pr=dfPairs(f);if(m!==null&&m<0)return '<div class="n pctline neg">'+sg(m)+'</div><div class="sub">Polaris magic '+sg(m)+' · '+pr.length+' open center D/F pairs · seat map '+t(f.mapAt)+' SAST</div>';if(!pr.length)return '<div class="n pctline small">0 pairs</div><div class="sub">no open center D/F pair · Polaris magic '+sg(m)+' · seat map '+t(f.mapAt)+' SAST</div>';return '<div class="n pctline pct-navy">'+pr.length+'</div><div class="sub">open center D/F pairs ('+esc(pr.join(", "))+') · Polaris magic '+sg(m)+' · seat map '+t(f.mapAt)+' SAST</div>'}
+function hypNote(f){return 'If listed · SA5X (DES, S., 18OCT2022, 2 seats, Polaris): '+hypAhead(f,false)+' seats ahead · hypothetical getting on magic number '+numT(cardMagic(f))+' · '+hypAhead(f,true)+' Polaris seats ahead · hypothetical Polaris magic number '+numT(cardPMagic(f))+'.';}
 function bt(f){return D.boardingTotals?D.boardingTotals[f.id]:null}
 function btAt(b){var ts=Date.parse(b.at||"")/1000;return ts>0?td(ts)+" SAST":esc(saLabel(b.at_label||""))}
 function held(f){var b=bt(f);if(!b||!b.held||b.held.length<3)return '<div><span class="held none">Held —</span></div>';var h=b.held,tot=h[0]+h[1]+h[2];return '<div><span class="held"><b>Held '+raw(tot)+'</b> ('+raw(h[0])+' J · '+raw(h[1])+' O · '+raw(h[2])+' Y) <span class="sm">· '+btAt(b)+'</span></span></div>'}
@@ -360,8 +384,10 @@ function card(f,i,dim){
   return '<button class="fc'+sel+(dim?" dim":"")+'" data-id="'+f.id+'"><div class="t1"><span><span class="rk">'+(i+1)+'</span>'+dayL(f.day)+' · '+f.fl+'</span>'+(f.booked?'<span class="badge">WAITLISTED · J5WE35</span>':(gone(f)?'<span class="badge dep">DEPARTED</span>':''))+'</div>'+
     '<div class="t2">'+(RT[f.rt]?RT[f.rt].n+' · '+RT[f.rt].c+' · '+RT[f.rt].dep:f.rt)+'</div>'+
     '<div class="mini"><div><div class="l">Polaris net</div><div class="n '+cl(l.p)+'">'+sg(l.p)+'</div></div><div><div class="l">All Cabins net</div><div class="n '+cl(l.a)+'">'+sg(l.a)+'</div></div></div>'+
-    '<div class="mini"><div><div class="l">Polaris magic number</div><div class="n">'+pmagicTxt(f)+'</div></div><div><div class="l">getting on magic number</div><div class="n">'+magicTxt(f)+'</div></div></div>'+
-    '<div class="mini"><div><div class="l">chance of getting on</div><div class="n pctline'+probClass(f)+'">'+probTxt(f)+'</div><div class="sub">'+probSub(f)+'</div></div><div><div class="l">both in polaris</div><div class="n pctline">'+polTxt(f)+'</div><div class="sub">'+polSub(f)+'</div></div></div>'+
+    (isListed(f)?'':'<div><span class="hypb">not listed · hypothetical if listed · SA5X</span></div>')+
+    '<div class="mini"><div><div class="l">Polaris magic number'+hypTag(f)+'</div><div class="n'+negCls(cardPMagic(f))+'">'+numT(cardPMagic(f))+'</div><div class="sub">'+raw(l.oJ)+' Polaris open − '+cardAheadPol(f)+' Polaris ahead − 2</div></div><div><div class="l">getting on magic number'+hypTag(f)+'</div><div class="n'+negCls(cardMagic(f))+'">'+numT(cardMagic(f))+'</div><div class="sub">'+raw(l.open)+' open − '+cardAhead(f)+' ahead − 2</div></div></div>'+
+    '<div class="mini"><div><div class="l">chance · 1 of us</div>'+oneT(f)+'</div><div><div class="l">chance · 2 of us</div>'+twoT(f)+'</div></div>'+
+    '<div class="mini"><div><div class="l">both in polaris'+hypTag(f)+'</div>'+polCard(f)+'</div><div><div class="l">both in polaris · together'+hypTag(f)+'</div>'+togCard(f)+'</div></div>'+
     held(f)+'<div class="raw"><span>open</span> '+trip(l)+' · <span>standby</span> '+tripS(l)+'<br>'+
     (dl?'<span>since '+t(dl.at)+'</span> All <b class="'+cl(dl.a)+'">'+sg(dl.a)+'</b> · Polaris <b class="'+cl(dl.p)+'">'+sg(dl.p)+'</b> · ':'')+'<span>read</span> '+t(l.ts)+' SAST</div></button>';
 }
@@ -415,10 +441,10 @@ function seats(){var f=F(S.focus);if(!f)return;$("seats").innerHTML='<div class=
 function rost(){
   var f=F(S.focus);if(!f)return;var R=roster(f),l=last(f);
   var h='<div class="sm">'+name(f)+' · live standby '+tripS(l)+' at '+t(l.ts)+' SAST</div>';
-  if(!R||!R.rows||!R.rows.length){$("roster").innerHTML=h+'<div class="note">No standbys listed on Cabin Seat list at this read.</div>';return}
+  if(!R||!R.rows||!R.rows.length){$("roster").innerHTML=h+'<div class="note">No standbys listed on Cabin Seat list at this read.'+(isListed(f)?'':' '+hypNote(f))+'</div>';return}
   h+='<div class="tscroll"><table><tr><th>#</th><th>Traveler</th><th>Priority</th><th>Board date</th><th>Cabin</th><th>Seats</th></tr>';var seat=0;
   R.rows.forEach(function(r,i){h+='<tr'+(r[0]==="DES, S."?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(r[0])+(r[0]==="DES, S."?" (Sid + Marie)":"")+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[4]||dayL(f.day))+'</td><td>'+esc(r[3])+'</td><td>'+r[2]+'</td></tr>';seat+=r[2]});
-  h+='</table></div><div class="note">Cabin Seat list read '+esc(R.at||"")+' · '+R.rows.length+' part'+(R.rows.length===1?'y':'ies')+', '+seat+' seat'+(seat===1?'':'s')+'. '+(R.listed?('Sid + Marie listed · '+eresAhead(f)+' seats ahead · getting on magic number '+magicTxt(f)+' · '+eresAheadPol(f)+' Polaris seats ahead · Polaris magic number '+pmagicTxt(f)+'.'):'Not listed on this flight.')+'</div>';
+  h+='</table></div><div class="note">Cabin Seat list read '+esc(R.at||"")+' · '+R.rows.length+' part'+(R.rows.length===1?'y':'ies')+', '+seat+' seat'+(seat===1?'':'s')+'. '+(R.listed?('Sid + Marie listed · '+eresAhead(f)+' seats ahead · getting on magic number '+magicTxt(f)+' · '+eresAheadPol(f)+' Polaris seats ahead · Polaris magic number '+pmagicTxt(f)+'.'):'Not listed on this flight. '+hypNote(f))+'</div>';
   $("roster").innerHTML=h;
 }
 function tm(){$("tm").innerHTML='<div class="note">Same-hour return history will accumulate across refreshes.</div>'}
